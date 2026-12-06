@@ -3,8 +3,10 @@ files/.config/git/work.inc
 files/.ssh/work.config
 files/.ssh/github-work.pub
 files/.config/gh/hosts.yml
-files/.config/zed/conversations
-files/.config/zed/embeddings/semantic-index-db.0.mdb
-files/.config/zed/prompts/prompts-library-db.0.mdb
 files/.config/ghostty/*.bak
 files/.config/1Password/telemetry-enabled
+files/.config/.wrangler
+files/.config/dotfiles
+files/.config/github-copilot
+files/.config/swiftpm
+files/.config/tea

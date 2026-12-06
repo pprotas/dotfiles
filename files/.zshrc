@@ -31,7 +31,7 @@ alias ..='cd ..'
 alias e='$EDITOR'
 
 # General shell exports
-export EDITOR="zed --wait"
+export EDITOR="nvim"
 
 # ruby
 export RUBY_YJIT_ENABLE=1
