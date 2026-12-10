@@ -358,3 +358,80 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 		vim.hl.on_yank()
 	end,
 })
+
+-- Terminal resume (OSC 7577): autosave a per-instance session and report `nvim -S <file>`
+do
+	local token = vim.env.OSC7577_TOKEN
+	vim.env.OSC7577_TOKEN = nil
+
+	if token then
+		local tui_pid = vim.uv.os_getppid()
+		local dir = vim.fn.stdpath("state") .. "/sessions"
+		vim.fn.mkdir(dir, "p", "0700")
+
+		local session = string.format("%s/%d-%d.vim", dir, os.time(), tui_pid)
+
+		-- Prune session files untouched for >30 days
+		local cutoff = os.time() - 30 * 86400
+		for name, kind in vim.fs.dir(dir) do
+			if kind == "file" and name:match("%.vim$") then
+				local p = dir .. "/" .. name
+				local st = vim.uv.fs_stat(p)
+				if st and math.max(st.mtime.sec, st.atime.sec) < cutoff then
+					os.remove(p)
+				end
+			end
+		end
+
+		local function send_osc7577(extra)
+			local body = string.format("pid=%d:time=%d:%s", tui_pid, os.time(), extra)
+			local mac = vim.fn.sha256(body .. ":" .. token)
+			io.stderr:write("\27]7577;", body, ":mac=", mac, "\27\\")
+			io.stderr:flush()
+		end
+
+		local reported = false
+		local function save_and_report()
+			-- Reuse the session file passed via `nvim -S <file>` once Startup has sourced it
+			if not reported and vim.v.this_session ~= "" and vim.startswith(vim.v.this_session, dir .. "/") then
+				session = vim.v.this_session
+			end
+			-- Skip transient UI runs (git commit/rebase) unless already resumed from a session
+			local ft = vim.bo.filetype
+			if not reported and vim.v.this_session == "" and (ft == "gitcommit" or ft == "gitrebase") then
+				return
+			end
+			local ok = pcall(vim.cmd, "silent! mksession! " .. vim.fn.fnameescape(session))
+			if ok and not reported then
+				local argv = table.concat({
+					vim.base64.encode("nvim"),
+					vim.base64.encode("-S"),
+					vim.base64.encode(session),
+				}, ",")
+				send_osc7577("argv=" .. argv)
+				reported = true
+			end
+		end
+
+		local group = vim.api.nvim_create_augroup("user.osc7577", { clear = true })
+		vim.api.nvim_create_autocmd(
+			{ "VimEnter", "BufEnter", "BufWritePost", "WinNew", "WinClosed", "TabEnter", "DirChanged" },
+			{
+				group = group,
+				callback = function()
+					vim.schedule(save_and_report)
+				end,
+			}
+		)
+		vim.api.nvim_create_autocmd("VimLeavePre", {
+			group = group,
+			callback = function()
+				-- SIGHUP / closed terminal disconnects the TUI and triggers :qa! with v:exiting == 1
+				if vim.v.dying == 0 and vim.v.exiting == 0 and reported then
+					send_osc7577("clear=1")
+					os.remove(session)
+				end
+			end,
+		})
+	end
+end

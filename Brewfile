@@ -10,15 +10,19 @@ cask 'firefox'
 cask 'ghostty'
 cask 'keepassxc'
 cask 'middle'
-cask 'paseo'
+cask 'qlmarkdown'
+cask 'rex-app'
 cask 'spotify'
 cask 'syncthing-app'
+cask 'syntax-highlight'
 cask 'tailscale-app'
 
 brew 'coreutils'
 brew 'direnv'
+brew 'duti'
 brew 'fzf'
 brew 'gh'
+brew 'lazygit'
 brew 'mise'
 brew 'neovim', args: ['HEAD']
 brew 'pi-coding-agent'
@@ -33,6 +37,7 @@ brew 'zsh-completions'
 # Personal machine packages
 # =========================
 if machine == 'personal'
+  cask 'antigravity-cli'
 end
 
 # Work machine packages
@@ -46,6 +51,7 @@ if machine == 'work'
   cask 'slack'
 
   brew 'awscli'
+  brew 'dagger/tap/dagger'
   brew 'glab'
   brew 'googleworkspace-cli'
   brew 'snowflake-cli'
