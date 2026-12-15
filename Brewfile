@@ -29,6 +29,7 @@ brew 'mise'
 brew 'neovim', args: ['HEAD']
 brew 'pi-coding-agent'
 brew 'pure'
+brew 'revdiff'
 brew 'ripgrep'
 brew 'stow'
 brew 'tree-sitter-cli'
