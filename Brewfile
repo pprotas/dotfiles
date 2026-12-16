@@ -26,7 +26,7 @@ brew 'git-delta'
 brew 'gh'
 brew 'lazygit'
 brew 'mise'
-brew 'neovim', args: ['HEAD']
+brew 'neovim'
 brew 'pi-coding-agent'
 brew 'pure'
 brew 'revdiff'

@@ -31,6 +31,9 @@ vim.opt.updatetime = 250
 vim.opt.timeoutlen = 300
 vim.opt.termguicolors = true
 
+-- Experimental Neovim 0.13 UI2 (no "Press ENTER" prompts, buffer-based pager via g<, cmdline highlighting)
+require("vim._core.ui2").enable()
+
 -- Multicursors (nightly) default to the yellow search colour, and search matches
 -- paint over them. Give search matches no background (yellow underline instead) so
 -- the magenta multicursors (same as the terminal cursor) stay visible on top
@@ -82,6 +85,7 @@ local gh = function(repo)
 end
 
 vim.pack.add({
+	gh("olimorris/onedarkpro.nvim"),
 	gh("nvim-tree/nvim-web-devicons"),
 	{ src = gh("nvim-treesitter/nvim-treesitter"), version = "main" },
 	gh("stevearc/oil.nvim"),
@@ -102,6 +106,8 @@ end, { desc = "Update vim.pack plugins" })
 -- ============================================================================
 -- Plugin Setup
 -- ============================================================================
+vim.cmd.colorscheme("onedark_dark")
+
 require("nvim-web-devicons").setup()
 
 -- Auto-install missing Treesitter parsers on FileType and enable highlighting
@@ -355,7 +361,7 @@ end, { expr = true })
 vim.api.nvim_create_autocmd("TextYankPost", {
 	group = vim.api.nvim_create_augroup("user.yank", { clear = true }),
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op()
 	end,
 })
 
