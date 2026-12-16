@@ -13,3 +13,4 @@ files/.config/tea
 files/.config/homebrew
 files/.config/rex/ssh_config
 files/.config/rex/terminfo-hosts
+nvim.log
